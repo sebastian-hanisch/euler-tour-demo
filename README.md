@@ -83,7 +83,7 @@ Presets (7), alle mit den Zahlen in ihren Hilfetexten (`tests/test_presets.py`):
 
 ## Tests
 
-`tests/test_algorithm.py` (Hierholzer/Fleury ungerichtet und gerichtet gegen networkx auf über 400 Instanzen, Klassifikations-Fallstricke "gerade Grade aber unzusammenhängend" und "isolierter Knoten", Handschlaglemma, Haus vom Nikolaus von Hand, Fleury-Brücken-Invariante, Buchführung, Sonderfälle), `tests/test_scenario.py`, `tests/test_evaluation.py`, `tests/test_presets.py` (jede Zahl der Hilfetexte), `tests/test_claims.py` (jede README-Zahl über die echten Auswertungsfunktionen), `tests/test_app.py` (40: AppTest – Voreinstellung, jedes Preset, jeder Schritt für jede Instanz, jedes Ziel und beide Netztypen, jede Position des Tour-Schritt-Reglers, Randwerte, Permalink-Grenzen, bedingte Regler, Berechnungen auf Abruf, Footer). 85 Tests insgesamt.
+`tests/test_algorithm.py` (Hierholzer/Fleury ungerichtet und gerichtet gegen networkx auf über 400 Instanzen, Klassifikations-Fallstricke "gerade Grade aber unzusammenhängend" und "isolierter Knoten", Handschlaglemma, Haus vom Nikolaus von Hand, Fleury-Brücken-Invariante, Buchführung, Sonderfälle), `tests/test_scenario.py`, `tests/test_evaluation.py`, `tests/test_presets.py` (jede Zahl der Hilfetexte), `tests/test_claims.py` (jede README-Zahl über die echten Auswertungsfunktionen), `tests/test_app.py` (40: AppTest – Voreinstellung, jedes Preset, jeder Schritt für jede Instanz, jedes Ziel und beide Netztypen, jede Position des Tour-Schritt-Reglers, Randwerte, Permalink-Grenzen, bedingte Regler, Berechnungen auf Abruf, Footer). 87 Tests insgesamt.
 
 ```
 python -m pytest tests/ -v
