@@ -60,7 +60,7 @@ Alternative - daf체r braucht er bei *jedem* Schritt den Br체ckentest aus der Br�
 )
 st.caption(
     "Kind der Br체cken-Demo (viertes St체ck der Graphen-und-Netzwerke-Reihe); die 체brigen St체cke der Reihe (Graphf채rbung, Zentralit채t, Strukturkennzahlen, Robustheit, Kaskaden, kritische Knoten h채rten, Bandbreite, Bandbreite von G(n,k,b)) sind inzwischen gebaut. "
-    "Die Arc-Routing-Demo (Chinesischer Postbote) paart ungerade Knoten, um ein Netz erst eulersch zu MACHEN - hier wird vorausgesetzt, dass es (fast) schon eins ist, und die Tour selbst gesucht."
+    "Die Demo [Winterdienst-Tourenplanung](https://sebastianhanisch-gcpp-demo.streamlit.app/) (Chinesischer Postbote) paart ungerade Knoten, um ein Netz erst eulersch zu MACHEN - hier wird vorausgesetzt, dass es (fast) schon eins ist, und die Tour selbst gesucht."
 )
 
 with st.expander("So funktionieren Hierholzer und Fleury", expanded=True):

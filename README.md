@@ -23,7 +23,7 @@ Ergebnis in Kürze: **Fleury ist deutlich teurer als Hierholzer, und der Faktor 
 
 Das Königsberger Brückenproblem (Euler, 1736) ist der Geburtsmoment der Graphentheorie: sieben Brücken, die Frage, ob ein Spaziergang jede genau einmal überquert, ist unlösbar – und der Grund ist rein kombinatorisch (Grad der Landmassen), nicht geografisch. Dieselbe Frage ist heute praktisch: eine Räumfahrzeug-Route, ein Leitungstest, ein Zeichenrätsel – wann lässt sich ein Netz "in einem Zug" durchlaufen, ohne eine Verbindung zweimal zu benutzen? Die Demo zeigt die beiden klassischen Antworten (Hierholzer, Fleury) und macht sichtbar, wie viel der Brückentest bei Fleury tatsächlich kostet.
 
-Abgrenzung: die **Arc-Routing-Demo** (Chinesischer Postbote) paart ungerade Knoten, um ein Netz erst eulersch zu **machen** (minimale Verdopplung von Kanten); hier wird vorausgesetzt, dass ein Netz (fast) schon eulersch ist, und die Tour selbst gesucht – keine Überschneidung, nur eine Grenzlinie.
+Abgrenzung: die Demo [Winterdienst-Tourenplanung](https://github.com/sebastian-hanisch/gcpp-demo) (Chinesischer Postbote) paart ungerade Knoten, um ein Netz erst eulersch zu **machen** (minimale Verdopplung von Kanten); hier wird vorausgesetzt, dass ein Netz (fast) schon eulersch ist, und die Tour selbst gesucht – keine Überschneidung, nur eine Grenzlinie.
 
 ## Vorab-Hypothesen (vor der Messung notiert, hier geprüft)
 
@@ -76,7 +76,7 @@ Presets (7), alle mit den Zahlen in ihren Hilfetexten (`tests/test_presets.py`):
 
 - **H2 bis H4 widerlegt.** Fleury ist nicht "nur etwas" teurer, sondern der Faktor wächst deutlich mit der Größe; isolierte Knoten sind kein harmloser Sonderfall; Eulerizität ist bei realistischen Größen praktisch nie spontan gegeben.
 - **Fleury nur ungerichtet.** Der gerichtete Fall nutzt ausschließlich Hierholzer; eine gerichtete Entsprechung des Brückentests wurde nicht gebaut.
-- **Kein Chinesischer Postbote.** Diese Demo setzt (fast) Eulerizität voraus und sucht die Tour; das Paaren ungerader Knoten, um ein beliebiges Netz erst eulersch zu machen, ist die Arc-Routing-Demo.
+- **Kein Chinesischer Postbote.** Diese Demo setzt (fast) Eulerizität voraus und sucht die Tour; das Paaren ungerader Knoten, um ein beliebiges Netz erst eulersch zu machen, ist die Demo [Winterdienst-Tourenplanung](https://github.com/sebastian-hanisch/gcpp-demo).
 - **Konstruierte Eulernetze.** Die Kreisvereinigung ist ein künstliches Konstruktionsverfahren, kein Modell realer Netze; das Betriebsnetz/der Zufallsgraph sind ehrlich fast nie eulersch – das ist der gemessene Punkt, nicht ein Mangel der Instanzen.
 - **Elementarschritte statt Laufzeit.** Der Faktor (bis 30-fach) gilt für das Zählmaß, echte Laufzeiten hängen an der Implementierung.
 - **Einfache Graphen.** Keine Mehrfachkanten, keine Schleifen.
@@ -103,7 +103,7 @@ python -m pytest tests/ -v
 
 ## Bewusst nicht umgesetzt
 
-Graphfärbung, Zentralität, Robustheit und Kaskaden, kritische Knoten härten, Bandbreite – eigene Stücke der Reihe. Gerichtetes Fleury, Chinesischer Postbote (Arc-Routing-Demo).
+Graphfärbung, Zentralität, Robustheit und Kaskaden, kritische Knoten härten, Bandbreite – eigene Stücke der Reihe. Gerichtetes Fleury, Chinesischer Postbote ([Winterdienst-Tourenplanung](https://github.com/sebastian-hanisch/gcpp-demo)).
 
 ## Lokal ausführen
 
