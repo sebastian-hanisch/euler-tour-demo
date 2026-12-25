@@ -28,9 +28,9 @@ SHARE_SEEDS = tuple(range(100000, 100100))
 
 # --- Gemessene Werte (2026-09-27, alle Werte über ev.* nachgerechnet, s. tests/test_claims.py) ---
 # AUFWAND (Eulerkreis-Netze, Median über 5 feste Instanzen Seeds 100000-100004): Hierholzer/Fleury-Elementarschritte 55/378 (n=8), 88/927 (n=12), 112/1441 (n=16), 154/2821 (n=20), 187/3728 (n=30),
-#   268/7989 (n=40), 325/9830 (n=60) - der Faktor wächst von 6.9 auf 30.2.
-# ANTEIL EULERSCH (Betriebsnetz/Zufallsgraph, 100 feste Instanzen je Größe): bei Seitenlänge 2 (4 Knoten) ist das Raster IMMER ein Eulerkreis (ein einfacher 4-Kreis), der Zufallsgraph zu 35 % Kreis
-#   und 65 % Weg (also 100 % eulersch); ab Seitenlänge 4 (16 Knoten) ist praktisch KEINE Instanz mehr eulersch (0 % bei beiden Netztypen) - ohne gezielte Konstruktion ist Eulerizität selten.
+#   268/7989 (n=40), 325/9830 (n=60) - der Faktor wächst von 6,9 auf 30,2 (Netze mit 4 Kreisen).
+# ANTEIL EULERSCH (Betriebsnetz/Zufallsgraph, 100 feste Instanzen je Größe): das Raster ist je Größe nur ein Graph (die Seeds ändern nur die Lage) - Seitenlänge 2 ein Eulerkreis, ab 3 weder Kreis noch
+#   Weg. Zufallsgraph: Seitenlänge 2 zu 35 % Kreis und 65 % Weg, Seitenlänge 3 zu 11 % Weg, ab Seitenlänge 4 keine Instanz eulersch.
 
 PRESETS = {
     "Haus vom Nikolaus (Lehrbuch)": {"kind": "textbook", "step": 1},
@@ -50,7 +50,7 @@ PRESET_HELP = {
                               "Hierholzer (gerichtet) braucht 115 Elementarschritte.",
     "Betriebsnetz (nicht eulersch)": "8 × 8 Kreuzungen (64 Knoten, 112 Straßen): 24 Kreuzungen haben ungeraden Grad (jede Randkreuzung außer den vier Ecken) - kein Eulerkreis, kein Eulerweg.",
     "Zufallsgraph (viele ungerade Knoten)": "Dieselbe Knoten- und Kantenzahl (64, 112), aber beliebige Paare: 36 ungerade Knoten - noch mehr als im Raster.",
-    "Aufwand: Hierholzer gegen Fleury": "Über die Größe gemessen (Eulerkreis-Netze): bei n = 8 braucht Fleury das 6.9-Fache von Hierholzers Schritten, bei n = 60 das 30.2-Fache (325 gegen 9830 "
-                                        "Elementarschritte).",
+    "Aufwand: Hierholzer gegen Fleury": "Über die Größe gemessen (Eulerkreis-Netze mit 4 Kreisen): bei n = 8 braucht Fleury das 6,9-Fache von Hierholzers Schritten, bei n = 60 das 30,2-Fache (325 gegen 9830 "
+                                        "Elementarschritte). Die geladene Instanz hat 5 Kreise.",
 }
 

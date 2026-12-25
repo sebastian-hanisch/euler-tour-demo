@@ -70,4 +70,4 @@ def test_help_cost_sweep_preset():
     first, last = rows[0], rows[-1]
     assert (first["n"], first["hierholzer"], first["fleury"]) == (8, 55, 378)
     assert (last["n"], last["hierholzer"], last["fleury"]) == (60, 325, 9830)
-    _has("Aufwand: Hierholzer gegen Fleury", "6.9-Fache", "30.2-Fache", "325 gegen 9830")
+    _has("Aufwand: Hierholzer gegen Fleury", "6,9-Fache", "30,2-Fache", "325 gegen 9830")

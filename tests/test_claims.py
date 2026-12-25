@@ -4,6 +4,7 @@ from functools import lru_cache
 
 import eul_constants as C
 import eul_evaluation as ev
+import eul_scenario as es
 
 
 @lru_cache(maxsize=None)
@@ -45,9 +46,20 @@ def test_random_side_two_is_always_eulerian_side_four_never():
     assert rnd[4]["share_circuit"] == rnd[4]["share_path"] == 0.0
 
 
+def test_grid_is_one_graph_per_size_and_never_eulerian_from_side_three():
+    for side in C.SHARE_SIDES:
+        assert len({es.city_instance(side, "grid", s).edges for s in C.SHARE_SEEDS}) == 1
+    grid = _share("grid")
+    assert all(grid[side]["share_circuit"] == grid[side]["share_path"] == 0.0 for side in C.SHARE_SIDES[1:])
+
+
+def test_random_side_three_has_eleven_percent_paths():
+    rnd = _share("random")
+    assert (rnd[3]["share_circuit"], round(rnd[3]["share_path"], 2)) == (0.0, 0.11)
+
+
 def test_directed_hierholzer_steps_on_the_preset_instance():
     import eul_algorithm as ea
-    import eul_scenario as es
 
     inst = es.euler_instance(16, 3, True, "circuit", 35)
     adj = ea.adjacency_directed(inst.n, inst.edges)

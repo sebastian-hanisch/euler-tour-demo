@@ -2,7 +2,7 @@
 
 **[→ Demo live ausprobieren](https://sebastianhanisch-euler-tour-demo.streamlit.app/)**
 
-Viertes Stück der **Graphen-und-Netzwerke-Reihe** der "Konzepte"-Reihe für die Website "Sebastian Hanisch – Operations Research und Machine Learning", Kind der Brücken-Demo ([bridges-demo](https://github.com/sebastian-hanisch/bridges-demo)). Ein **Eulerkreis** besucht jede Kante eines Netzes genau einmal und kehrt zum Start zurück; ein **Eulerweg** tut dasselbe, ohne zurückzukehren. Ein zusammenhängendes Netz hat genau dann einen Eulerkreis, wenn jeder Knoten geraden Grad hat, und genau dann einen Eulerweg, wenn genau zwei Knoten ungeraden Grad haben – die Zahl der ungeraden Knoten ist nach dem Handschlaglemma immer gerade. Zwei Verfahren finden dieselbe Tour: **Hierholzer** (Teilkreise verschmelzen, O(n + m)) und **Fleury** (schrittweise, meidet eine **Brücke** im noch nicht benutzten Restnetz, außer es bleibt keine Alternative – dafür braucht er bei *jedem* Schritt den Brückentest aus der Brücken-Demo, O(m·(n + m))). Gemessen wird der Aufwandsunterschied und wie selten ein Zufallsnetz überhaupt spontan eulersch ist.
+Viertes Stück der **Graphen-und-Netzwerke-Reihe** der "Konzepte"-Reihe für die Website "Sebastian Hanisch – Operations Research und Machine Learning", Kind der Brücken-Demo ([bridges-demo](https://github.com/sebastian-hanisch/bridges-demo)). Ein **Eulerkreis** besucht jede Kante eines Netzes genau einmal und kehrt zum Start zurück; ein **Eulerweg** tut dasselbe, ohne zurückzukehren. Ein zusammenhängendes Netz hat genau dann einen Eulerkreis, wenn jeder Knoten geraden Grad hat, und genau dann einen Eulerweg, wenn genau zwei Knoten ungeraden Grad haben – die Zahl der ungeraden Knoten ist nach dem Handschlaglemma immer gerade. Zwei Verfahren finden eine solche Tour: **Hierholzer** (Teilkreise verschmelzen, O(n + m)) und **Fleury** (schrittweise, meidet eine **Brücke** im noch nicht benutzten Restnetz, außer es bleibt keine Alternative – dafür braucht er bei *jedem* Schritt den Brückentest aus der Brücken-Demo, O(m·(n + m))). Gemessen wird der Aufwandsunterschied und wie selten ein Zufallsnetz überhaupt spontan eulersch ist.
 
 **Einordnung in die Reihe:** die Reihe hat dreizehn Stücke (zwölf im Baum, dazu die Fall-Demo interne-verlinkung-demo), dies ist das vierte (Details in `graphen-planung/PLAN.md` des Portfolio-Ordners):
 
@@ -17,7 +17,7 @@ Viertes Stück der **Graphen-und-Netzwerke-Reihe** der "Konzepte"-Reihe für die
  └─ 11 Bandbreite ─ 12 Bandbreite von G(n,k,b) und Cliquenüberdeckung         [gebaut: bandbreite-demo, cliquenbandbreite-demo]
 ```
 
-Ergebnis in Kürze: **Fleury ist deutlich teurer als Hierholzer, und der Faktor wächst mit der Größe – von etwa dem 6.9-Fachen bei n = 8 auf das 30-Fache bei n = 60 (325 gegen 9830 Elementarschritte).** Ohne gezielte Konstruktion ist Eulerizität selten: ein 2 × 2-Raster (4 Knoten, ein einfacher Kreis) ist immer ein Eulerkreis, aber schon ab 4 × 4 Knoten (16 Knoten) ist praktisch **keine** der 100 gemessenen Instanzen mehr eulersch – weder im Raster noch im Zufallsgraphen gleicher Kantenzahl. Ein einzelner Knoten ganz ohne Kante macht dabei den **ganzen** Graphen nicht eulersch, selbst wenn alle übrigen Grade gerade sind – ein Fallstrick, den networkx' eigene `is_eulerian`-Prüfung bestätigt, nicht nur eine Annahme dieser Demo.
+Ergebnis in Kürze: **Fleury ist deutlich teurer als Hierholzer, und der Faktor wächst mit der Größe – auf Eulerkreis-Netzen mit 4 Kreisen von etwa dem 6,9-Fachen bei n = 8 auf das 30-Fache bei n = 60 (325 gegen 9830 Elementarschritte).** Ohne gezielte Konstruktion ist Eulerizität selten: ein 2 × 2-Raster (4 Knoten, ein einfacher Kreis) ist ein Eulerkreis, ab 3 × 3 ist das Raster weder Kreis noch Weg (seine Randkreuzungen außer den Ecken haben Grad 3); im Zufallsgraphen gleicher Kantenzahl ist ab 4 × 4 (16 Knoten) **keine** der 100 gemessenen Instanzen mehr eulersch. Die Demo folgt außerdem der Konvention von networkx: ein einzelner Knoten ganz ohne Kante macht den Graphen nicht eulersch, obwohl ein Rundgang über alle Kanten ihn gar nicht besuchen müsste.
 
 ## Warum dieses Problem
 
@@ -30,9 +30,9 @@ Abgrenzung: die Demo [Winterdienst-Tourenplanung](https://github.com/sebastian-h
 | Hypothese | Ergebnis |
 |---|---|
 | **H1** Hierholzer und Fleury finden beide eine gültige Tour, wo eine existiert. | ✅ Bestätigt (Satz, im Test gegen networkx auf über 400 Instanzen: Eulernetz-Kreis/-Weg, Betriebsnetz, Zufallsgraph, Haus vom Nikolaus, gerichteter Fall). |
-| **H2** Fleury ist nur wenig teurer als Hierholzer. | ❌ **Widerlegt:** der Faktor wächst deutlich mit der Größe – 6.9-fach bei n = 8, 12.9-fach bei n = 16, 30.2-fach bei n = 60 (Hierholzer 325, Fleury 9830 Elementarschritte). |
-| **H3** Isolierte Knoten (ohne Kante) sind für die Eulerkreis-Eigenschaft harmlos, solange die übrigen Knoten gerade Grade haben. | ❌ **Widerlegt – bewusst als Fallstrick geprüft:** ein einzelner Knoten ganz ohne Kante macht den *ganzen* Graphen nicht eulersch, obwohl er nie besucht werden müsste – exakt networkx' `is_eulerian`-Konvention, gegen networkx bestätigt statt angenommen (`test_isolated_node_breaks_an_otherwise_eulerian_graph`). |
-| **H4** Zufallsnetze sind selten, aber nicht extrem selten spontan eulersch. | ❌ **Widerlegt – noch seltener als erwartet:** bei sehr kleinen Netzen (2 × 2-Raster, 4 Knoten) ist Eulerizität die Regel (Raster immer, Zufallsgraph zu 100 % Kreis oder Weg), aber schon ab 16 Knoten ist sie in 100 gemessenen Instanzen **kein einziges Mal** aufgetreten – weder im Raster noch im Zufallsgraphen. |
+| **H2** Fleury ist nur wenig teurer als Hierholzer. | ❌ **Widerlegt:** der Faktor wächst deutlich mit der Größe (Eulerkreis-Netze mit 4 Kreisen) – 6,9-fach bei n = 8, 12,9-fach bei n = 16, 30,2-fach bei n = 60 (Hierholzer 325, Fleury 9830 Elementarschritte). |
+| **H3** Isolierte Knoten (ohne Kante) sind für die Eulerkreis-Eigenschaft harmlos, solange die übrigen Knoten gerade Grade haben. | ⚠️ **Eine Frage der Konvention:** ein Rundgang über alle Kanten existiert auch mit einem Knoten ohne Kante, er müsste ihn nicht besuchen. Die Demo zählt wie networkx' `is_eulerian` den *ganzen* Graphen und nennt ihn dann nicht eulersch (gegen networkx geprüft, `test_isolated_node_breaks_an_otherwise_eulerian_graph`). |
+| **H4** Zufallsnetze sind selten, aber nicht extrem selten spontan eulersch. | ❌ **Widerlegt – noch seltener als erwartet:** bei 2 × 2 (4 Knoten) ist Eulerizität die Regel (Raster: Eulerkreis; Zufallsgraph: 100 % Kreis oder Weg). Beim Zufallsgraphen waren bei 3 × 3 noch 11 % der 100 Instanzen ein Eulerweg, ab 4 × 4 **keine** mehr. Das Raster ist bei fester Größe immer derselbe Graph und ab 3 × 3 weder Kreis noch Weg. |
 | **H5** Der gerichtete Fall (Eingangsgrad = Ausgangsgrad + Zusammenhang) verhält sich analog zum ungerichteten. | ✅ Bestätigt: die per Konstruktion balancierten, zusammenhängenden gerichteten Eulernetze sind in jedem gemessenen Fall (> 100 Instanzen) ein Eulerkreis, exakt wie networkx' gerichtete `is_eulerian`-Prüfung. |
 
 ## Befunde (gemessen, keine Behauptungen)
@@ -42,9 +42,9 @@ Median über 5 feste Instanzen (Seeds 100000–100004) für den Aufwand, 100 fes
 | Frage | Ergebnis |
 |---|---|
 | **Stimmt das Verfahren?** | ✅ Hierholzer und Fleury (ungerichtet), Hierholzer (gerichtet) und die Klassifikation (Kreis/Weg/keins) stimmen mit networkx (`is_eulerian`, `has_eulerian_path`) auf über 400 Instanzen überein (Eulernetz, Betriebsnetz, Zufallsgraph, Haus vom Nikolaus, gerichtet, n = 1, isolierte Knoten, unzusammenhängend) |
-| **Aufwand über die Größe** (Eulerkreis-Netze) | Hierholzer / Fleury: **55/378** (n=8), **88/927** (n=12), **112/1441** (n=16), **154/2821** (n=20), **187/3728** (n=30), **268/7989** (n=40), **325/9830** (n=60) – Faktor **6.9 → 30.2** |
-| **Anteil eulersch (Raster)** | Seitenlänge 2: **100 %** (immer Eulerkreis); ab Seitenlänge 4 (16 Knoten): **0 %** |
-| **Anteil eulersch (Zufallsgraph, gleiche Kantenzahl)** | Seitenlänge 2: **100 %** (35 % Kreis, 65 % Weg); ab Seitenlänge 4: **0 %** |
+| **Aufwand über die Größe** (Eulerkreis-Netze mit 4 Kreisen) | Hierholzer / Fleury: **55/378** (n=8), **88/927** (n=12), **112/1441** (n=16), **154/2821** (n=20), **187/3728** (n=30), **268/7989** (n=40), **325/9830** (n=60) – Faktor **6,9 → 30,2** |
+| **Anteil eulersch (Raster)** | Je Größe nur ein Graph (die Seeds ändern nur die Lage der Knoten): 2 × 2 ist ein Eulerkreis; ab 3 × 3 weder Kreis noch Weg (4 · (Seitenlänge − 2) Randkreuzungen haben Grad 3) |
+| **Anteil eulersch (Zufallsgraph, gleiche Kantenzahl)** | 100 Instanzen je Größe: Seitenlänge 2: **100 %** (35 % Kreis, 65 % Weg); Seitenlänge 3: **11 %** (nur Wege); ab Seitenlänge 4: **0 %** |
 | **Gerichteter Eulerkreis** (16 Knoten, 38 Bögen) | Hierholzer (gerichtet) braucht **115** Elementarschritte |
 
 Presets (7), alle mit den Zahlen in ihren Hilfetexten (`tests/test_presets.py`):
@@ -52,12 +52,12 @@ Presets (7), alle mit den Zahlen in ihren Hilfetexten (`tests/test_presets.py`):
 | Preset | Was es zeigt |
 |---|---|
 | Haus vom Nikolaus (Lehrbuch) | 5 Kreuzungen, 8 Straßen: die beiden unteren Ecken (Grad 3) sind ungerade, die übrigen gerade – ein Eulerweg, muss an einer der beiden unteren Ecken beginnen und an der anderen enden |
-| Eulerkreis (Standardfall) | 16 Knoten, 29 Kanten (3 kantendisjunkte Kreise): alle Grade gerade; Hierholzer 88, Fleury 807 Elementarschritte (9.2-fach) |
+| Eulerkreis (Standardfall) | 16 Knoten, 29 Kanten (3 kantendisjunkte Kreise): alle Grade gerade; Hierholzer 88, Fleury 807 Elementarschritte (9,2-fach) |
 | Eulerweg (ein ungerades Paar) | Dieselbe Konstruktion, eine Kante fehlt (28 Kanten): genau 2 ungerade Knoten; Hierholzer 85, Fleury 718 Elementarschritte |
 | Gerichteter Eulerkreis | 16 Knoten, 38 Bögen (gerichtete Kreisvereinigung): Eingangsgrad = Ausgangsgrad überall, zusammenhängend; Hierholzer (gerichtet) 115 Elementarschritte |
 | Betriebsnetz (nicht eulersch) | 8 × 8 Kreuzungen (64 Knoten, 112 Straßen): 24 Kreuzungen ungerade (jede Randkreuzung außer den vier Ecken) – weder Kreis noch Weg |
 | Zufallsgraph (viele ungerade Knoten) | Dieselbe Knoten-/Kantenzahl, beliebige Paare: 36 ungerade Knoten – noch mehr als im Raster |
-| Aufwand: Hierholzer gegen Fleury | Über die Größe gemessen: bei n = 8 das 6.9-Fache, bei n = 60 das 30.2-Fache (325 gegen 9830 Elementarschritte) |
+| Aufwand: Hierholzer gegen Fleury | Über die Größe gemessen (4 Kreise je Netz): bei n = 8 das 6,9-Fache, bei n = 60 das 30,2-Fache (325 gegen 9830 Elementarschritte); die geladene Instanz hat 5 Kreise |
 
 ## Modell und Verfahren
 
@@ -70,11 +70,11 @@ Presets (7), alle mit den Zahlen in ihren Hilfetexten (`tests/test_presets.py`):
 ## Was die App zeigt
 
 1. **Vier Schritte** (Schritt-Regler): **Hierholzer und Fleury in Aktion** (Verfahrenswahl, Regler über die Tour-Schritte, Wiedergabe auf der Karte mit rot markierten Brückenüberquerungen) → **Eulerkreis oder -weg?** (Netz ohne Tour, Gradhistogramm mit ungeraden Knoten rot, Klassifikation) → **Gerichteter Fall** (dieselbe Konstruktion mit gerichteten Bögen, Pfeile, Balance- und Zusammenhangs-Check) → **Aufwand und Zufalls-Sweep** (auf Abruf: Hierholzer gegen Fleury über die Größe; Anteil eulerscher Betriebsnetze/Zufallsgraphen über die Größe).
-2. Regler: Instanz (Eulernetz / Betriebsnetz-Zufallsgraph / Haus vom Nikolaus), bei Eulernetz: Knotenzahl, Zahl der Kreise, Ziel (Kreis/Weg); bei Betriebsnetz: Kreuzungen je Seite, Netztyp; Nachbarreihenfolge (fest/gemischt), Zufalls-Seed (+🎲); Permalink in der Adresszeile.
+2. Regler: Instanz (Eulernetz / Betriebsnetz-Zufallsgraph / Haus vom Nikolaus), bei Eulernetz: Knotenzahl, Zahl der Kreise, Ziel (Kreis/Weg); bei Betriebsnetz: Kreuzungen je Seite, Netztyp; Nachbarreihenfolge (fest/gemischt; wirkt nur auf Hierholzer im ungerichteten Fall), Zufalls-Seed (+🎲); Permalink in der Adresszeile.
 
 ## Was nicht funktioniert hat / Grenzen
 
-- **H2 bis H4 widerlegt.** Fleury ist nicht "nur etwas" teurer, sondern der Faktor wächst deutlich mit der Größe; isolierte Knoten sind kein harmloser Sonderfall; Eulerizität ist bei realistischen Größen praktisch nie spontan gegeben.
+- **H2 und H4 widerlegt, H3 ist eine Festlegung.** Fleury ist nicht "nur etwas" teurer, sondern der Faktor wächst deutlich mit der Größe; Eulerizität war in den gemessenen Netzen ab 4 × 4 nie spontan gegeben; ob ein Knoten ohne Kante zählt, legt die Konvention fest (hier: die von networkx).
 - **Fleury nur ungerichtet.** Der gerichtete Fall nutzt ausschließlich Hierholzer; eine gerichtete Entsprechung des Brückentests wurde nicht gebaut.
 - **Kein Chinesischer Postbote.** Diese Demo setzt (fast) Eulerizität voraus und sucht die Tour; das Paaren ungerader Knoten, um ein beliebiges Netz erst eulersch zu machen, ist die Demo [Winterdienst-Tourenplanung](https://github.com/sebastian-hanisch/gcpp-demo).
 - **Konstruierte Eulernetze.** Die Kreisvereinigung ist ein künstliches Konstruktionsverfahren, kein Modell realer Netze; das Betriebsnetz/der Zufallsgraph sind ehrlich fast nie eulersch – das ist der gemessene Punkt, nicht ein Mangel der Instanzen.
@@ -83,7 +83,7 @@ Presets (7), alle mit den Zahlen in ihren Hilfetexten (`tests/test_presets.py`):
 
 ## Tests
 
-`tests/test_algorithm.py` (Hierholzer/Fleury ungerichtet und gerichtet gegen networkx auf über 400 Instanzen, Klassifikations-Fallstricke "gerade Grade aber unzusammenhängend" und "isolierter Knoten", Handschlaglemma, Haus vom Nikolaus von Hand, Fleury-Brücken-Invariante, Buchführung, Sonderfälle), `tests/test_scenario.py`, `tests/test_evaluation.py`, `tests/test_presets.py` (jede Zahl der Hilfetexte), `tests/test_claims.py` (jede README-Zahl über die echten Auswertungsfunktionen), `tests/test_app.py` (40: AppTest – Voreinstellung, jedes Preset, jeder Schritt für jede Instanz, jedes Ziel und beide Netztypen, jede Position des Tour-Schritt-Reglers, Randwerte, Permalink-Grenzen, bedingte Regler, Berechnungen auf Abruf, Footer). 87 Tests insgesamt.
+`tests/test_algorithm.py` (Hierholzer/Fleury ungerichtet und gerichtet gegen networkx auf über 400 Instanzen, Klassifikations-Fallstricke "gerade Grade aber unzusammenhängend" und "isolierter Knoten", Handschlaglemma, Haus vom Nikolaus von Hand, Fleury-Brücken-Invariante, Buchführung, Sonderfälle), `tests/test_scenario.py`, `tests/test_evaluation.py`, `tests/test_presets.py` (jede Zahl der Hilfetexte), `tests/test_claims.py` (jede README-Zahl über die echten Auswertungsfunktionen), `tests/test_app.py` (40: AppTest – Voreinstellung, jedes Preset, jeder Schritt für jede Instanz, jedes Ziel und beide Netztypen, jede Position des Tour-Schritt-Reglers, Randwerte, Permalink-Grenzen, bedingte Regler, Berechnungen auf Abruf, Footer). 90 Tests insgesamt.
 
 ```
 python -m pytest tests/ -v
@@ -117,7 +117,7 @@ venv\Scripts\streamlit run app.py
 
 - Euler, L. (1741). *Solutio problematis ad geometriam situs pertinentis.* Commentarii Academiae Scientiarum Imperialis Petropolitanae 8, 128–140.
 - Hierholzer, C., & Wiener, C. (1873). *Ueber die Möglichkeit, einen Linienzug ohne Wiederholung und ohne Unterbrechung zu umfahren.* Mathematische Annalen 6(1), 30–32 (Hierholzer war zum Zeitpunkt der Veröffentlichung bereits verstorben; Wiener gab die Arbeit posthum heraus).
-- Fleury, M. (1883). *Deux problèmes de géométrie de situation.* Journal de mathématiques élémentaires, 2e série, 2, 257–261.
+- Fleury, P.-H. (1883). *Deux problèmes de géométrie de situation.* Journal de mathématiques élémentaires, 257–261 (nicht selbst eingesehen, zitiert nach D. Eppstein, Vorlesungsfolien UC Irvine).
 
 Gebaut mit Streamlit, Plotly, NumPy und pandas.
 

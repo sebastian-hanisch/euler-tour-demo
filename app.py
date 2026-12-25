@@ -54,7 +54,7 @@ st.markdown(
 zusammenhängendes Netz hat genau dann einen Eulerkreis, wenn **jeder Knoten geraden Grad hat**, und genau dann einen Eulerweg, wenn **genau zwei Knoten ungeraden Grad haben** - die Zahl der ungeraden
 Knoten ist nach dem Handschlaglemma immer gerade.
 
-Zwei Verfahren finden dieselbe Tour: **Hierholzer** (Teilkreise verschmelzen, O(n + m)) und **Fleury** (schrittweise, meidet eine **Brücke** im noch nicht benutzten Restnetz, außer es bleibt keine
+Zwei Verfahren finden eine solche Tour: **Hierholzer** (Teilkreise verschmelzen, O(n + m)) und **Fleury** (schrittweise, meidet eine **Brücke** im noch nicht benutzten Restnetz, außer es bleibt keine
 Alternative - dafür braucht er bei *jedem* Schritt den Brückentest aus der Brücken-Demo, O(m·(n + m))). Gemessen wird der Aufwandsunterschied und wie selten ein Zufallsnetz überhaupt spontan eulersch ist.
 """
 )
@@ -67,11 +67,11 @@ with st.expander("So funktionieren Hierholzer und Fleury", expanded=True):
     st.markdown(
         """
 1. **Hierholzer:** vom Start aus einem unbenutzten Nachbarn folgen, bis keiner mehr da ist; dann rückwärts über den entstandenen Pfad an der Stelle einen Teilkreis einfügen, an der ein Knoten noch
-   unbenutzte Kanten hat. Jede Kante wird genau einmal angesehen: O(n + m), unabhängig davon, wie die Tour verläuft.
+   unbenutzte Kanten hat. Jede Kante wird nur konstant oft angesehen: O(n + m), unabhängig davon, wie die Tour verläuft.
 2. **Fleury:** vom aktuellen Knoten aus wird eine Kante gewählt, die im *Restnetz* KEINE Brücke ist - eine Brücke würde das restliche Netz in zwei Teile trennen, von denen einer dann nie mehr erreichbar
    wäre. Nur wenn jede verbleibende Kante eine Brücke ist, wird sie überquert. Der Brückentest (Tarjans Low-Link, wie in der Brücken-Demo) läuft dafür bei *jedem* Schritt neu über das ganze Restnetz.
-3. **Existenz:** ein Eulerkreis existiert genau dann, wenn das ganze Netz zusammenhängend ist (auch ein einzelner Knoten ohne Kante zählt mit) und jeder Knoten geraden Grad hat; ein Eulerweg, wenn
-   zusätzlich genau zwei Knoten ungeraden Grad haben - dann muss die Tour an einem beginnen und am anderen enden.
+3. **Existenz:** ist das ganze Netz zusammenhängend, existiert ein Eulerkreis genau dann, wenn jeder Knoten geraden Grad hat, und ein Eulerweg, der kein Kreis ist, genau dann, wenn genau zwei Knoten
+   ungeraden Grad haben - dann muss die Tour an einem beginnen und am anderen enden. Ein Knoten ohne Kante zählt hier wie bei networkx mit, obwohl ein Rundgang über alle Kanten ihn nicht besuchen müsste.
         """
     )
 
@@ -115,7 +115,8 @@ with st.sidebar:
     else:
         seed = 0
     order = st.radio("Nachbarreihenfolge", options=list(C.ORDERS), format_func=lambda v: C.ORDER_LABELS[v], key="order_select",
-                      help="Ändert die Wiedergabe (welche der möglichen Touren gefunden wird), nie, OB eine Tour existiert.")
+                      help="Ändert, in welcher Reihenfolge Hierholzer (ungerichtet) die Nachbarn probiert, also welche der möglichen Touren er findet; ob eine Tour existiert, ändert sich nie. "
+                      "Fleury nimmt immer den kleinsten Nachbarn ohne Brücke, der gerichtete Fall die feste Reihenfolge.")
 
 sync_query_params({"kind_select": kind, "n_slider": int(n) if kind == "euler" else int(ss["n_slider"]), "cycles_slider": int(n_cycles) if kind == "euler" else int(ss["cycles_slider"]),
                     "target_select": target if kind == "euler" else ss["target_select"], "side_slider": int(side) if kind == "city" else int(ss["side_slider"]),
@@ -157,7 +158,7 @@ if step == 1:
             msg += " Diese Kante ist eine **Brücke** im Restnetz, aber die einzig noch mögliche." if crossed else " Es gab eine Alternative ohne Brücke."
         st.markdown(msg)
         st.caption(f"Hierholzer braucht {_german(a.hierholzer.steps)} Elementarschritte, Fleury {_german(a.fleury.steps)} ({a.fleury.bridge_calls} Brückentests) - "
-                   f"das {a.ratio:.1f}-Fache." if a.ratio else "")
+                   f"das {f'{a.ratio:.1f}'.replace('.', ',')}-Fache." if a.ratio else "")
 elif step == 2:
     c1, c2, c3 = st.columns(3)
     c1.metric("Ungerade Knoten", a.odd_count, delta_color="off")
@@ -197,7 +198,7 @@ else:
         with st.spinner("Rechne..."):
             rows_cost = _cost_sweep()
         st.plotly_chart(build_cost_sweep(rows_cost), width="stretch", key="s4_cost")
-        st.caption(f"Median über 5 feste Instanzen je Größe (Eulernetz, Eulerkreis). Bei n = {rows_cost[-1]['n']} braucht Fleury das {rows_cost[-1]['ratio']:.0f}-Fache von Hierholzers Schritten.")
+        st.caption(f"Median über 5 feste Instanzen je Größe (Eulernetz mit 4 Kreisen, Eulerkreis). Bei n = {rows_cost[-1]['n']} braucht Fleury das {rows_cost[-1]['ratio']:.0f}-Fache von Hierholzers Schritten.")
     st.markdown("#### 🔬 Wie oft ist ein Zufallsnetz spontan eulersch?")
     if st.button("Über die Größe messen", key="share_start"):
         ss["share_done"] = True
@@ -210,7 +211,8 @@ else:
             st.plotly_chart(build_share_sweep(rows_grid, C.NETTYPE_LABELS["grid"]), width="stretch", key="s4_share_grid")
         with sc2:
             st.plotly_chart(build_share_sweep(rows_random, C.NETTYPE_LABELS["random"]), width="stretch", key="s4_share_random")
-        st.caption(f"Anteil über {len(C.SHARE_SEEDS)} feste Instanzen je Größe. Ohne Konstruktion ist Eulerizität selten: schon ab {C.SHARE_SIDES[2]} × {C.SHARE_SIDES[2]} Knoten praktisch nie mehr.")
+        st.caption(f"Anteil über {len(C.SHARE_SEEDS)} feste Instanzen je Größe. Das Raster ist bei fester Größe immer derselbe Graph (die Seeds ändern nur die Lage der Knoten): 2 × 2 ist ein Eulerkreis, "
+                   f"ab 3 × 3 weder Kreis noch Weg. Beim Zufallsgraphen ist ab {C.SHARE_SIDES[2]} × {C.SHARE_SIDES[2]} keine der Instanzen mehr eulersch.")
 
 st.markdown("---")
 
@@ -228,9 +230,9 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Zufallsnetze sind meistens eulersch** | Ohne gezielte Konstruktion praktisch nie: schon ein Raster ab 3 × 3 Knoten hat an jedem Rand Knoten ungeraden Grades. | - |
+| **Zufallsnetze sind meistens eulersch** | Ohne gezielte Konstruktion selten: ein Raster ab 3 × 3 nie (an jedem Rand haben Knoten ungeraden Grad), im Zufallsgraphen ab 4 × 4 in keiner der 100 Instanzen. | - |
 | **Fleury ist nur wenig teurer als Hierholzer** | Der Faktor wächst mit der Größe (O(m) gegen O(m·(n+m))) - bei größeren Netzen wird der Unterschied deutlich. | - |
-| **Isolierte Knoten sind harmlos** | Ein einzelner Knoten ohne Kante macht das ganze Netz nicht eulersch (networkx-Konvention, hier bestätigt statt angenommen). | - |
+| **Knoten ohne Kante zählen mit** | Nach der Konvention von networkx macht ein einzelner Knoten ohne Kante das Netz nicht eulersch, obwohl ein Rundgang über alle Kanten existieren kann. | - |
 | **Fleury funktioniert auch gerichtet** | Hier nur für ungerichtete Netze gebaut; der gerichtete Fall nutzt nur Hierholzer. | - |
 | **Elementarschritte zeigen den Aufwand** | Sie zählen Knoten- und Kantenbesuche, keine Rechenzeit. | - |
 """
@@ -255,8 +257,8 @@ wird sie überquert. Der Brückentest (Tarjans Low-Link, $O(n+m)$) läuft bei je
 **Gerichteter Fall.** Ein gerichteter Graph hat einen Eulerkreis genau dann, wenn Eingangsgrad gleich Ausgangsgrad an jedem Knoten ist und der zugrunde liegende (ungerichtete) Graph zusammenhängend ist.
 
 **Literatur.** Euler, L. (1741). *Solutio problematis ad geometriam situs pertinentis.* Commentarii Academiae Scientiarum Imperialis Petropolitanae 8, 128–140. Hierholzer, C., & Wiener, C. (1873).
-*Ueber die Möglichkeit, einen Linienzug ohne Wiederholung und ohne Unterbrechung zu umfahren.* Mathematische Annalen 6(1), 30–32 (posthum). Fleury, M. (1883). *Deux problèmes de géométrie de situation.*
-Journal de mathématiques élémentaires, 2e série, 2, 257–261.
+*Ueber die Möglichkeit, einen Linienzug ohne Wiederholung und ohne Unterbrechung zu umfahren.* Mathematische Annalen 6(1), 30–32 (posthum). Fleury, P.-H. (1883). *Deux problèmes de géométrie de situation.*
+Journal de mathématiques élémentaires, 257–261 (nicht selbst eingesehen, zitiert nach D. Eppstein, Vorlesungsfolien UC Irvine).
 
 Implementiert in `eul_algorithm.py` (Hierholzer, Fleury, Low-Link-Kopie, Klassifikation), `eul_scenario.py` (Instanzen), `eul_evaluation.py` (Kennzahlen, Sweeps).
         """

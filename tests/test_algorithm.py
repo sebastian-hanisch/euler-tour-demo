@@ -186,6 +186,37 @@ def test_hierholzer_step_bookkeeping():
     assert len(r.events) == len(r.tour)
 
 
+class _ZaehlListe(list):
+    """Adjazenzliste, die mitzählt, wie viele Einträge angesehen werden (Zugriff, Suche mit `index`, Durchlauf)."""
+
+    angesehen = 0
+
+    def __getitem__(self, i):
+        _ZaehlListe.angesehen += 1
+        return super().__getitem__(i)
+
+    def __iter__(self):
+        for x in super().__iter__():
+            _ZaehlListe.angesehen += 1
+            yield x
+
+    def index(self, x, start=0, stop=None):
+        pos = super().index(x, start) if stop is None else super().index(x, start, stop)
+        _ZaehlListe.angesehen += pos - start + 1
+        return pos
+
+
+def test_hierholzer_looks_at_each_adjacency_entry_a_constant_number_of_times():
+    """O(n + m) auch bei hohen Graden: auf K_101 (m = 5050) höchstens 6 · m angesehene Einträge. Die Suche der Gegenkopie mit `adj[v].index` sah rund 250 000 an."""
+    n = 101
+    adj = ea.adjacency(n, [(u, v) for u in range(n) for v in range(u + 1, n)])
+    m = n * (n - 1) // 2
+    _ZaehlListe.angesehen = 0
+    r = ea.hierholzer([_ZaehlListe(lst) for lst in adj])
+    assert len(r.tour) == m + 1 and r.steps == 3 * m + 1
+    assert _ZaehlListe.angesehen <= 6 * m
+
+
 def test_fleury_bridge_calls_and_invariant():
     inst = es.euler_instance(n=14, n_cycles=4, directed=False, target="circuit", seed=3)
     adj = ea.adjacency(inst.n, inst.edges)

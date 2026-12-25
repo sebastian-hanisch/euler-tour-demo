@@ -142,7 +142,8 @@ class EulerResult:
 
 def hierholzer(adj, start=None):
     """Iterativ: von `start` aus einem unbenutzten Nachbarn folgen, bis kein unbenutzter mehr da ist; dann rückwärts über den Stapel Teilkreise an der Stelle einfügen, an der ein Knoten noch unbenutzte
-    Kanten hat (die klassische Verschmelzung, Hierholzer 1873). Kanten werden über ein Nutzungs-Array je gerichteter Kopie markiert (Kante u-v einmal von u, einmal von v aus). Aufwand O(n + m).
+    Kanten hat (die klassische Verschmelzung, Hierholzer 1873). Kanten werden über ein Nutzungs-Array je gerichteter Kopie markiert (Kante u-v einmal von u, einmal von v aus). Die Stellen der Gegenkopien
+    werden vorab je Nachbar notiert, statt sie in der Liste zu suchen - so bleibt der Aufwand auch bei hohen Graden O(n + m) (Zugriffe auf die Verzeichnisse im Mittel konstant).
     Ohne `start`: bei einem Eulerweg (genau 2 ungerade Knoten) MUSS an einem der beiden begonnen werden - sonst bleibt die Suche in einem Teilkreis stecken, der nie zum Start zurückkehrt (der klassische
     Fallstrick); sonst der erste Knoten mit Grad > 0."""
     n = len(adj)
@@ -151,6 +152,10 @@ def hierholzer(adj, start=None):
         start = odds[0] if odds else next((v for v in range(n) if adj[v]), 0)
     pos = [0] * n
     used = [[False] * len(adj[v]) for v in range(n)]
+    where = [{} for _ in range(n)]      # where[v][u]: Stellen von u in adj[v], die kleinste freie zuletzt
+    for v in range(n):
+        for i in range(len(adj[v]) - 1, -1, -1):
+            where[v].setdefault(adj[v][i], []).append(i)
     steps = 0
     stack = [start]
     tour = []
@@ -164,10 +169,8 @@ def hierholzer(adj, start=None):
             continue
         v = adj[u][pos[u]]
         used[u][pos[u]] = True
-        j = adj[v].index(u, 0)
-        while used[v][j]:
-            j = adj[v].index(u, j + 1)
-        used[v][j] = True
+        where[u][v].pop()                  # adj[u][pos[u]] war die kleinste freie Stelle von v in adj[u]
+        used[v][where[v][u].pop()] = True  # Gegenkopie: die kleinste freie Stelle von u in adj[v]
         pos[u] += 1
         steps += 1
         stack.append(v)
