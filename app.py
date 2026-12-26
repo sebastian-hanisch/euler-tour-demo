@@ -58,6 +58,17 @@ Zwei Verfahren finden eine solche Tour: **Hierholzer** (Teilkreise verschmelzen,
 Alternative - dafür braucht er bei *jedem* Schritt den Brückentest aus der Brücken-Demo, O(m·(n + m))). Gemessen wird der Aufwandsunterschied und wie selten ein Zufallsnetz überhaupt spontan eulersch ist.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/jede-strasse-einmal-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Gegeben ist ein Netz aus Straßen und Kreuzungen. Kann man jede Straße **genau einmal** abgehen und wieder am Start ankommen? Das geht, wenn alle Straßen zusammenhängen und an jeder Kreuzung eine gerade Zahl von Straßen zusammentrifft. Dürfen Start und Ziel verschieden sein, dürfen genau zwei Kreuzungen eine ungerade Zahl haben. Die Demo zeigt zwei Arten, den Weg zu finden. Nach **Hierholzer** läuft man los und setzt vergessene Schleifen nachträglich ein. Nach **Fleury** prüft man vor einem Schritt, ob man sich damit offene Straßen abschneidet. Die Demo zählt, wie viel Arbeit beide brauchen. Die Netze sind erfunden.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/jede-strasse-einmal-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Kind der Brücken-Demo (viertes Stück der Graphen-und-Netzwerke-Reihe); die übrigen Stücke der Reihe (Graphfärbung, Zentralität, Strukturkennzahlen, Robustheit, Kaskaden, kritische Knoten härten, Bandbreite, Bandbreite von G(n,k,b)) sind inzwischen gebaut. "
     "Die Demo [Winterdienst-Tourenplanung](https://sebastianhanisch-gcpp-demo.streamlit.app/) (Chinesischer Postbote) paart ungerade Knoten, um ein Netz erst eulersch zu MACHEN - hier wird vorausgesetzt, dass es (fast) schon eins ist, und die Tour selbst gesucht."
@@ -241,6 +252,24 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/jede-strasse-einmal-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein Netz $G$ aus Knoten (Kreuzungen) und Kanten (Straßen). Gesucht ist ein Weg, der jede Kante genau einmal nutzt: als Eulerkreis mit Rückkehr zum Start oder als Eulerweg ohne Rückkehr.
+
+| Symbol | Bedeutung |
+|---|---|
+| $G=(V,E)$ | Netz mit der Knotenmenge $V$ und der Kantenmenge $E$ |
+| $n$, $m$ | Zahl der Knoten, Zahl der Kanten |
+| $\deg(v)$ | Grad: Zahl der Kanten am Knoten $v$ |
+| $G'$ | Restgraph: die noch nicht benutzten Kanten |
+| $u$, $(u,v)$ | aktueller Knoten und die Kante zum Nachbarn $v$ |
+| $O(\cdot)$ | Größenordnung des Aufwands |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/jede-strasse-einmal-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Graph.** $G=(V,E)$, $n=|V|$, $m=|E|$. Ein **Eulerkreis** ist ein geschlossener Kantenzug, der jede Kante genau einmal nutzt; ein **Eulerweg** dasselbe ohne Rückkehr zum Start.
